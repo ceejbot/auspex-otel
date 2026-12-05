@@ -29,32 +29,21 @@ These numbers are from my MacBook. Re-run with `cargo bench --bench hotpath` and
 ## Usage
 
 ```sh
-# uses the pure-rust ring crypto provider by default
 cargo add auspex-otel
 # enable axum route-name extraction (recommended for axum apps):
 cargo add auspex-otel --features axum
-# for the FIPS-certified aws-lc-rs crypto provider; requires cmake
-cargo add auspex-otel --no-default-features --features aws-lc-rs
 ```
 
 The package is named `auspex-otel`, but you import its library as `auspex`.
 
-| Feature        | Default | Description                                                      |
-| -------------- | :-----: | ---------------------------------------------------------------- |
-| `ring`         |    ✓    | [ring](https://docs.rs/ring) TLS crypto provider                 |
-| `aws-lc-rs`    |         | [aws-lc-rs](https://docs.rs/aws-lc-rs) TLS crypto provider       |
-| `axum`         |         | auto-names spans for axum matched paths, e.g. `GET /users/{id}`) |
-| `compare-otel` |         | Dev-only. Pulls the full OpenTelemetry SDK for benchmarks        |
+| Optional feature | Description                                                     |
+| ---------------- | --------------------------------------------------------------- |
+| `axum`           | Auto-names spans for axum matched paths, e.g. `GET /users/{id}` |
+| `compare-otel`   | Dev-only. Pulls the full OpenTelemetry SDK for benchmarks       |
 
 ### TLS crypto provider
 
-Span export uses `reqwuest`, which is configured to use `rustls` for maximum compatibility. This in turn needs a crypto provider. `auspex`'s default is [ring](https://docs.rs/ring): pure Rust plus assembly, no C toolchain, no cmake. If the rest of your dependency tree already uses [aws-lc-rs](https://docs.rs/aws-lc-rs) or you need FIPS, opt in:
-
-```sh
-cargo add auspex-otel --no-default-features --features aws-lc-rs,axum
-```
-
-Why the fuss? Building `aws-lc-rs` requires `cmake` and it's slow. If feature unification turns on both, `aws-lc-rs` wins. `auspex` installs its selected provider as the rustls process default only if your application hasn't already installed one. There can be only one.
+Span export uses reqwest’s default TLS configuration: rustls with [aws-lc-rs](https://docs.rs/aws-lc-rs). When upgrading, remove `ring` or `aws-lc-rs` from your `auspex-otel` feature list; neither needs a replacement.
 
 ## Quick start
 
